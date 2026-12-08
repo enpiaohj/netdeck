@@ -1,0 +1,95 @@
+<Window x:Class="NetDeck.Desktop.DnsCompareWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DNS 多服务器对比" Width="820" Height="620" MinWidth="680" MinHeight="520"
+        WindowStartupLocation="CenterOwner" Icon="Assets/NetDeck.ico"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Background="{DynamicResource WindowBackground}">
+    <Grid Margin="20" TextElement.Foreground="{DynamicResource TextPrimary}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,12">
+            <TextBlock Text="DNS 多服务器对比" FontSize="18" FontWeight="SemiBold"/>
+            <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,4,0,0" TextWrapping="Wrap"
+                       Text="同时向多台 DNS 服务器查询同一名称，比较返回的地址是否一致。用于定位解析结果不一致、缓存或转发配置差异。"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="120"/>
+                    <ColumnDefinition Width="110"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="查询名称" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox x:Name="NameInput" Tag="例如 fs01.corp.example.com"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="记录类型" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox x:Name="TypeInput" SelectedIndex="0">
+                        <ComboBoxItem>A（IPv4）</ComboBoxItem>
+                        <ComboBoxItem>AAAA（IPv6）</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                    <TextBlock Text="超时（秒）" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox x:Name="TimeoutInput" SelectedIndex="1">
+                        <ComboBoxItem>1</ComboBoxItem>
+                        <ComboBoxItem>2</ComboBoxItem>
+                        <ComboBoxItem>3</ComboBoxItem>
+                        <ComboBoxItem>5</ComboBoxItem>
+                    </ComboBox>
+                </StackPanel>
+                <Button x:Name="QueryButton" Grid.Column="3" Content="开始对比" VerticalAlignment="Bottom"
+                        Style="{StaticResource PrimaryButtonStyle}" Click="Query_Click"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource CardStyle}" Margin="0,0,0,12" Padding="14,10">
+            <StackPanel>
+                <DockPanel LastChildFill="False">
+                    <TextBlock DockPanel.Dock="Left" Text="DNS 服务器（每行一个，最多 8 台）"
+                               Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBlock x:Name="SourceText" DockPanel.Dock="Right" Style="{StaticResource HintTextStyle}"/>
+                </DockPanel>
+                <TextBox x:Name="ServersInput" Margin="0,6,0,0" Height="62" AcceptsReturn="True"
+                         TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" FontSize="12"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Padding="14,10">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <TextBlock x:Name="SummaryText" FontWeight="SemiBold" TextWrapping="Wrap"
+                           Text="填写名称与服务器后开始对比。"/>
+                <DataGrid Grid.Row="1" x:Name="ResultGrid" Style="{StaticResource DataGridStyle}" Margin="0,8,0,0"
+                          AutomationProperties.Name="DNS 对比结果">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="服务器" Binding="{Binding Server}" Width="150"/>
+                        <DataGridTextColumn Header="状态" Binding="{Binding Status}" Width="110"/>
+                        <DataGridTextColumn Header="返回地址" Binding="{Binding Addresses}" Width="*"/>
+                        <DataGridTextColumn Header="耗时（毫秒）" Binding="{Binding Elapsed}" Width="90"/>
+                        <DataGridTextColumn Header="说明" Binding="{Binding Detail}" Width="230"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="关闭" Style="{StaticResource SecondaryButtonStyle}" MinWidth="88"
+                    IsCancel="True" Click="Close_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

@@ -1,0 +1,148 @@
+<ui:FluentWindow x:Class="NetDeck.Desktop.PortPackWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="管理端口包" Icon="Assets/NetDeck.ico"
+        Width="960" Height="680" MinWidth="800" MinHeight="520"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBackground}"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="管理端口包" ShowMinimize="False" ShowMaximize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/NetDeck;component/Assets/NetDeck.ico"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="16,4,16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 端口包列表 -->
+            <Border Style="{StaticResource CardStyle}" Padding="0,10,0,10">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="16,0,12,8">
+                        <TextBlock Text="端口包" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" Margin="0"/>
+                        <Button HorizontalAlignment="Right" Style="{StaticResource CompactButtonStyle}" Click="New_Click"
+                                AutomationProperties.Name="新建端口包">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE710;" FontSize="11" Margin="0,0,6,0"/>
+                                <TextBlock Text="新建"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <ListBox x:Name="PackList" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="PackList_SelectionChanged" AutomationProperties.Name="端口包列表">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextPrimary}"/>
+                                        <TextBlock Text="{Binding Summary}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                                   Foreground="{DynamicResource TextTertiary}"/>
+                                    </StackPanel>
+                                    <Border Grid.Column="1" Visibility="{Binding BuiltinVisibility}" Margin="8,0,0,0"
+                                            CornerRadius="3" Padding="6,1" VerticalAlignment="Center"
+                                            Background="{DynamicResource SubtleBackground}">
+                                        <TextBlock Text="内置" FontSize="11" Foreground="{DynamicResource TextTertiary}"/>
+                                    </Border>
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- 编辑区 -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <Grid x:Name="ReadOnlyHint" DockPanel.Dock="Top" Margin="0,0,0,12" Background="{DynamicResource WarnSoftBackground}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Margin="10,8" TextWrapping="Wrap" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource WarnInk}"
+                                   Text="内置端口包不可修改。需要调整时，请复制为自定义端口包。"/>
+                        <Button Grid.Column="1" Margin="0,0,8,0" Style="{StaticResource CompactButtonStyle}"
+                                Content="复制为自定义端口包" Click="SaveAs_Click"/>
+                    </Grid>
+                    <Grid DockPanel.Dock="Top">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1.4*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="名称" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="NameInput" Tag="如：业务系统端口" MaxLength="40" AutomationProperties.Name="端口包名称"
+                                     TextChanged="Meta_TextChanged"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="说明（可选）" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="DescInput" Tag="用途说明" AutomationProperties.Name="端口包说明"
+                                     TextChanged="Meta_TextChanged"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="NameHint" DockPanel.Dock="Top" Margin="0,4,0,0" FontSize="12" TextWrapping="Wrap"
+                               Visibility="Collapsed" Foreground="{DynamicResource FailInk}"/>
+
+                    <Grid DockPanel.Dock="Top" Margin="0,14,0,6">
+                        <TextBlock Text="端口" Style="{StaticResource FieldLabelStyle}" Margin="0" VerticalAlignment="Center"/>
+                        <Button x:Name="CommonButton" HorizontalAlignment="Right" Style="{StaticResource CompactButtonStyle}"
+                                Click="Common_Click" AutomationProperties.Name="从常用端口选择">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="从常用端口选择"/>
+                                <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE70D;" FontSize="9" Margin="6,2,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBox x:Name="PortsInput" DockPanel.Dock="Top" AcceptsReturn="True" TextWrapping="Wrap"
+                             VerticalScrollBarVisibility="Auto" MinHeight="84" MaxHeight="120"
+                             FontFamily="Cascadia Mono, Consolas" FontSize="13"
+                             Tag="输入端口，如：445, 3389, udp/123, 8000-8010"
+                             AutomationProperties.Name="端口" TextChanged="Ports_TextChanged"/>
+                    <TextBlock x:Name="PortsHint" DockPanel.Dock="Top" Margin="0,6,0,0" TextWrapping="Wrap" FontSize="12"/>
+                    <TextBlock x:Name="PreviewLabel" DockPanel.Dock="Top" Margin="0,14,0,6" FontSize="12"
+                               Foreground="{DynamicResource TextTertiary}"/>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Grid>
+                            <WrapPanel x:Name="PortChips" AutomationProperties.Name="已识别的端口"/>
+                            <TextBlock x:Name="EmptyHint" Foreground="{DynamicResource TextTertiary}" TextWrapping="Wrap"
+                                       Visibility="Collapsed"
+                                       Text="输入端口后，这里会显示识别结果和常见端口名称。"/>
+                        </Grid>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- 底栏 -->
+        <Grid Grid.Row="2" Margin="16,12,16,16">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource HintTextStyle}"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="DeleteButton" Content="删除" Margin="0,0,8,0" MinWidth="72" Click="Delete_Click"/>
+                <Button x:Name="SaveAsButton" Content="另存为副本" Margin="0,0,8,0" MinWidth="72" Click="SaveAs_Click"/>
+                <Button x:Name="SaveButton" Content="保存" Margin="0,0,16,0" MinWidth="72"
+                        Style="{StaticResource PrimaryButtonStyle}" Click="Save_Click"/>
+                <Button Content="关闭" MinWidth="72" IsCancel="True" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

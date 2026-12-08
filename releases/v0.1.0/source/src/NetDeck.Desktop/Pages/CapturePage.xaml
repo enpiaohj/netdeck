@@ -1,0 +1,236 @@
+<UserControl x:Class="NetDeck.Desktop.Pages.CapturePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <Style x:Key="PacketCellTextStyle" TargetType="TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+            <Setter Property="ToolTip" Value="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid IsEnabled="{Binding IsEnabled, ElementName=StartButton}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="180"/>
+                        <ColumnDefinition Width="220"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Margin="0,0,12,0">
+                        <TextBlock Text="过滤目标 IP" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="TargetInput" IsEditable="True"
+                                  Tag="仅抓取与该 IP 相关的流量"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                        <TextBlock Text="抓包引擎" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="EngineInput" SelectedIndex="0" AutomationProperties.Name="抓包引擎"
+                                  SelectionChanged="Engine_Changed"
+                                  ToolTip="自动：优先使用 Pktmon，系统没有 Pktmon 时使用 netsh trace">
+                            <ComboBoxItem>自动</ComboBoxItem>
+                            <ComboBoxItem>Pktmon</ComboBoxItem>
+                            <ComboBoxItem>netsh trace</ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                        <TextBlock Text="抓包方式" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="ModeInput"
+                                  ToolTip="记录并分析：保存 PCAPNG 并自动分析。实时显示：实时输出数据包，不保存文件">
+                            <ComboBoxItem>记录并分析</ComboBoxItem>
+                            <ComboBoxItem>实时显示</ComboBoxItem>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="3" Width="120" Margin="0,0,12,0">
+                        <TextBlock Text="最长时长（秒）" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="DurationInput" IsEditable="True"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="4" Width="120">
+                        <TextBlock Text="每包保留字节" Style="{StaticResource FieldLabelStyle}"/>
+                        <ComboBox x:Name="SnapInput" IsEditable="True" AutomationProperties.Name="每包保留字节"
+                                  ToolTip="0 保留完整数据包，其他值只保留每个包开头的指定字节数"/>
+                    </StackPanel>
+                </Grid>
+                <WrapPanel Margin="0,12,0,0">
+                    <Button x:Name="StartButton" Content="开始抓包"
+                            Style="{StaticResource PrimaryButtonStyle}" Margin="0,0,10,0"
+                            Click="Start_Click"/>
+                    <Button x:Name="StopButton" Content="停止"
+                            Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,20,0"
+                            IsEnabled="False" Click="Stop_Click"/>
+                    <Button Content="导入 PCAPNG" IsEnabled="{Binding IsEnabled, ElementName=StartButton}"
+                            Style="{StaticResource SecondaryButtonStyle}" Margin="0,0,10,0"
+                            Click="Import_Click"/>
+                    <Button x:Name="TsharkButton" Content="TShark 深度解析" Margin="0,0,10,0"
+                            IsEnabled="{Binding IsEnabled, ElementName=StartButton}"
+                            Style="{StaticResource SecondaryButtonStyle}"
+                            Click="Tshark_Click" ToolTip="需要安装 Wireshark/TShark（可选组件）"/>
+                    <Button x:Name="AiButton" Content="AI 分析" Style="{StaticResource SecondaryButtonStyle}"
+                            Click="Ai_Click" ToolTip="将抓包摘要（已脱敏）发送给 AI 分析"/>
+                    <Button x:Name="OpenFolderButton" Content="打开抓包文件夹" Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="10,0,0,0" Visibility="Collapsed" Click="OpenFolder_Click"
+                            ToolTip="在资源管理器中打开本次抓包保存的文件夹"/>
+                    <Button x:Name="ClearDisplayButton" Content="清除当前显示" Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="10,0,0,0" Visibility="Collapsed" Click="ClearDisplay_Click"
+                            IsEnabled="{Binding IsEnabled, ElementName=StartButton}"
+                            ToolTip="清除包列表、详情和分析，保留抓包文件"/>
+                </WrapPanel>
+                <TextBlock x:Name="ModeHint" Style="{StaticResource HintTextStyle}" Margin="0,10,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="CaptureHint" Text="" Style="{StaticResource StatusLineStyle}"
+                           Foreground="{DynamicResource PrimaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite"/>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="1" x:Name="CaptureResults" SizeChanged="CaptureResults_SizeChanged"
+              PreviewKeyDown="CaptureResults_KeyDown">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition x:Name="CaptureDetailGap" Width="12"/>
+                <ColumnDefinition x:Name="CaptureDetailColumn" Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <Border Grid.RowSpan="2" Style="{StaticResource CardStyle}"/>
+            <StackPanel Margin="17,17,17,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="PacketTitle" Text="数据包列表" VerticalAlignment="Center" Margin="0,0,12,0"
+                                   TextTrimming="CharacterEllipsis" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                   Style="{StaticResource SectionTitleStyle}"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock Text="协议" VerticalAlignment="Center" Margin="0,0,6,0"
+                                       Foreground="{DynamicResource TextSecondary}" FontSize="12"/>
+                            <ComboBox x:Name="ProtocolFilter" Width="110" SelectedIndex="0"
+                                      SelectionChanged="ProtocolFilter_Changed"
+                                      AutomationProperties.Name="按协议过滤数据包"
+                                      ToolTip="只显示所选协议的数据包；统计仍按全部数据包计算">
+                                <ComboBoxItem Content="全部"/>
+                                <ComboBoxItem Content="TCP"/>
+                                <ComboBoxItem Content="UDP"/>
+                                <ComboBoxItem Content="DNS"/>
+                                <ComboBoxItem Content="ICMP"/>
+                                <ComboBoxItem Content="ARP"/>
+                                <ComboBoxItem Content="其他"/>
+                            </ComboBox>
+                            <CheckBox x:Name="AutoScrollCheck" Content="跟随最新" IsChecked="True"
+                                      VerticalAlignment="Center" Margin="12,0,0,0" Checked="AutoScroll_Checked"
+                                      ToolTip="自动滚动到最新数据包。选中一条数据包时暂停跟随"/>
+                            <Button x:Name="ShowCaptureDetail" Content="查看详情" Visibility="Collapsed"
+                                    Style="{StaticResource CompactButtonStyle}" Margin="10,0,0,0" Click="ShowCaptureDetail_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <Grid Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="PacketSearch" Tag="搜索地址、端口或信息，如 192.0.2.11 或 445"
+                                 AutomationProperties.Name="搜索数据包" TextChanged="PacketSearch_Changed"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="12,0,0,0" VerticalAlignment="Center">
+                            <CheckBox x:Name="PauseLiveCheck" Content="暂停刷新" Visibility="Collapsed"
+                                      Checked="PauseLive_Changed" Unchecked="PauseLive_Changed"
+                                      ToolTip="暂停列表刷新，抓包和统计继续；取消后补上新数据包"/>
+                            <Button x:Name="ExportPacketsButton" Content="导出列表" IsEnabled="False"
+                                    Style="{StaticResource CompactButtonStyle}" Margin="12,0,0,0" Click="ExportPackets_Click"
+                                    ToolTip="将当前显示的数据包导出为 CSV"/>
+                        </StackPanel>
+                    </Grid>
+                    <TextBlock x:Name="PacketCountText" Style="{StaticResource HintTextStyle}"
+                               Margin="0,3,0,2" TextWrapping="Wrap"/>
+            </StackPanel>
+            <Grid Grid.Row="1" Margin="17,6,17,17">
+                    <DataGrid x:Name="PacketGrid" Style="{StaticResource DataGridStyle}"
+                              SelectionMode="Single" IsSynchronizedWithCurrentItem="False" SelectionChanged="PacketGrid_SelectionChanged"
+                              AutomationProperties.Name="数据包列表">
+                        <DataGrid.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="筛选此来源" Click="FilterSource_Click"/>
+                                <MenuItem Header="筛选此目标" Click="FilterDestination_Click"/>
+                                <MenuItem Header="筛选此会话" Click="FilterConversation_Click"/>
+                                <Separator/>
+                                <MenuItem Header="复制此行" Click="CopyRow_Click"/>
+                                <MenuItem Header="清除搜索" Click="ClearSearch_Click"/>
+                            </ContextMenu>
+                        </DataGrid.ContextMenu>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="序号" Binding="{Binding No}" Width="52"/>
+                            <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="91"
+                                                ElementStyle="{StaticResource PacketCellTextStyle}"/>
+                            <DataGridTextColumn Header="方向" Binding="{Binding Direction}" Width="52"/>
+                            <DataGridTextColumn Header="来源" Binding="{Binding Source}" Width="*" MinWidth="100"
+                                                ElementStyle="{StaticResource PacketCellTextStyle}"/>
+                            <DataGridTextColumn Header="目标" Binding="{Binding Destination}" Width="*" MinWidth="100"
+                                                ElementStyle="{StaticResource PacketCellTextStyle}"/>
+                            <DataGridTextColumn Header="协议" Binding="{Binding Protocol}" Width="60"/>
+                            <DataGridTextColumn Header="信息" Binding="{Binding Info}" Width="1.3*" MinWidth="110"
+                                                ElementStyle="{StaticResource PacketCellTextStyle}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Items.Count, ElementName=PacketGrid}" Value="0">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <TextBlock Text="&#xE968;" Style="{StaticResource IconTextStyle}" FontSize="24"
+                                   Foreground="{DynamicResource TextTertiary}" Margin="0,0,0,8"/>
+                        <TextBlock x:Name="PacketEmptyMessage" Text="开始抓包或导入 PCAPNG 以查看数据包。"
+                                   TextWrapping="Wrap" TextAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                        <Button x:Name="ResetPacketFilter" Content="清除协议筛选" Visibility="Collapsed"
+                                Style="{StaticResource CompactButtonStyle}" Click="ResetFilter_Click"
+                                HorizontalAlignment="Center" Margin="0,10,0,0"/>
+                    </StackPanel>
+            </Grid>
+
+            <Border x:Name="CaptureDetailCard" Grid.Column="2" Grid.RowSpan="2" Panel.ZIndex="1" Style="{StaticResource CardStyle}">
+                <Grid>
+                    <TabControl x:Name="CaptureDetails" AutomationProperties.Name="抓包详情">
+                        <TabItem x:Name="CaptureAnalysisTab" Header="异常分析">
+                            <TextBox x:Name="AnalysisBox" IsReadOnly="True" TextWrapping="Wrap"
+                                     AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                     BorderThickness="0" Background="Transparent" VerticalContentAlignment="Top"
+                                     FontSize="12" Margin="0,6,0,0" AutomationProperties.Name="抓包分析内容"
+                                     Tag="抓包结束或导入文件后显示分析结果"/>
+                        </TabItem>
+                        <TabItem x:Name="PacketDetailTab" Header="数据包详情">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Top" x:Name="CopyPacketButton" Content="复制详情"
+                                        Style="{StaticResource CompactButtonStyle}" Click="CopyPacket_Click"
+                                        HorizontalAlignment="Right" Margin="0,6,0,4" IsEnabled="False"/>
+                                <TextBox x:Name="PacketDetailText" IsReadOnly="True" TextWrapping="Wrap"
+                                         AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                                         BorderThickness="0" Background="Transparent" VerticalContentAlignment="Top"
+                                         FontSize="12" AutomationProperties.Name="所选数据包的完整摘要"
+                                         Tag="选择一条数据包查看完整摘要"/>
+                            </DockPanel>
+                        </TabItem>
+                    </TabControl>
+                    <Button x:Name="CloseCaptureDetail" HorizontalAlignment="Right" VerticalAlignment="Top"
+                            Visibility="Collapsed" Style="{StaticResource NavIconButtonStyle}"
+                            Click="CloseCaptureDetail_Click" ToolTip="关闭抓包详情" AutomationProperties.Name="关闭抓包详情">
+                        <TextBlock Text="&#xE711;" Style="{StaticResource IconTextStyle}"/>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

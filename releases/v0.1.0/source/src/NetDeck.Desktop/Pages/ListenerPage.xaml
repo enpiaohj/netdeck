@@ -1,0 +1,161 @@
+<UserControl x:Class="NetDeck.Desktop.Pages.ListenerPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid TextElement.Foreground="{DynamicResource TextPrimary}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.1*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="122"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="监听地址" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox x:Name="AddressInput" AutomationProperties.Name="监听地址" SelectionChanged="Address_Changed"/>
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Text="端口包" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox x:Name="PackInput" AutomationProperties.Name="端口包"/>
+                </StackPanel>
+                <StackPanel Grid.Column="4">
+                    <TextBlock Text="附加端口" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox x:Name="PortsInput" Tag="如 8443、udp/123" AutomationProperties.Name="附加端口"/>
+                </StackPanel>
+                <StackPanel Grid.Column="6">
+                    <TextBlock Text="自动停止（分钟）" Style="{StaticResource FieldLabelStyle}"/>
+                    <ComboBox x:Name="DurationInput" IsEditable="True" AutomationProperties.Name="自动停止分钟数"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,12,0,0">
+                    <TextBlock Text="允许的对端 IP（可选）" Style="{StaticResource FieldLabelStyle}"/>
+                    <TextBox x:Name="PeersInput" Tag="多个 IP 用逗号分隔，留空允许所有对端" AutomationProperties.Name="允许的对端 IP"/>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="4" Grid.ColumnSpan="3" Orientation="Horizontal"
+                            HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                    <Button x:Name="StopButton" Content="停止监听" IsEnabled="False" MinWidth="96" Margin="0,0,8,0"
+                            Click="Stop_Click" AutomationProperties.Name="停止监听"/>
+                    <Button x:Name="StartButton" Style="{StaticResource PrimaryButtonStyle}" MinWidth="110"
+                            Click="Start_Click" AutomationProperties.Name="开始监听">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE768;" FontSize="12" Margin="0,0,7,0"/>
+                            <TextBlock Text="开始监听"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+                <TextBlock Grid.Row="2" Grid.ColumnSpan="7" x:Name="SetupHint" Style="{StaticResource HintTextStyle}"
+                           Margin="0,10,0,0" TextWrapping="Wrap"/>
+            </Grid>
+        </Border>
+
+        <Border Grid.Row="1" x:Name="FirewallPanel" Visibility="Collapsed" Style="{StaticResource CardStyle}"
+                Padding="12,8" Margin="0,0,0,12" Background="{DynamicResource WarnSoftBackground}"
+                BorderBrush="{DynamicResource WarnSoftBorder}">
+            <DockPanel>
+                <Button x:Name="CopyFirewallButton" DockPanel.Dock="Right" Content="复制放行命令"
+                        Style="{StaticResource CompactButtonStyle}" Margin="12,0,0,0" Click="CopyFirewall_Click"
+                        ToolTip="运行命令需要管理员权限。测试结束后，请在 Windows 防火墙中移除新增规则" Visibility="Collapsed"/>
+                <TextBlock x:Name="FirewallText" VerticalAlignment="Center" Foreground="{DynamicResource WarnInk}"
+                           TextWrapping="Wrap"/>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="0.9*"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="1.1*"/>
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBlock x:Name="SessionStatus" DockPanel.Dock="Right" Style="{StaticResource HintTextStyle}"
+                                   Margin="10,0,0,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="监听端口" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                    </DockPanel>
+                    <Grid>
+                        <DataGrid x:Name="PortsGrid" Style="{StaticResource DataGridStyle}" Visibility="Collapsed"
+                                  AutomationProperties.Name="监听端口">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="协议 / 端口" Binding="{Binding Port}" Width="102"/>
+                                <DataGridTemplateColumn Header="状态" Width="92">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Ellipse Fill="{Binding Dot}" Width="7" Height="7" Margin="0,0,7,0"/>
+                                                <TextBlock Text="{Binding State}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTemplateColumn Header="说明" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Detail}" ToolTip="{Binding Detail}" TextTrimming="CharacterEllipsis"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel x:Name="PortsEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                            <TextBlock Text="&#xE7F4;" Style="{StaticResource IconTextStyle}" FontSize="29" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextPlaceholder}" Margin="0,0,0,10"/>
+                            <TextBlock Text="尚未开始监听。" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock Text="选择端口包或输入端口后，开始监听。" Style="{StaticResource HintTextStyle}"
+                                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button x:Name="ClearArrivalsButton" DockPanel.Dock="Right" Content="清空连入记录"
+                                Style="{StaticResource CompactButtonStyle}" Margin="10,0,0,0" IsEnabled="False"
+                                Click="ClearArrivals_Click" ToolTip="清空当前会话的连入记录，保留监听端口状态"/>
+                        <TextBlock x:Name="ArrivalCount" DockPanel.Dock="Right" Style="{StaticResource HintTextStyle}"
+                                   VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        <TextBlock Text="连入记录" Style="{StaticResource SectionTitleStyle}" Margin="0"/>
+                    </DockPanel>
+                    <Grid>
+                        <DataGrid x:Name="ArrivalsGrid" Style="{StaticResource DataGridStyle}" Visibility="Collapsed"
+                                  AutomationProperties.Name="连入记录">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="时间" Binding="{Binding Time}" Width="102"/>
+                                <DataGridTemplateColumn Header="对端 IP" Width="*" MinWidth="105">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Peer}" ToolTip="{Binding Peer}" TextTrimming="CharacterEllipsis"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="协议 / 端口" Binding="{Binding Port}" Width="100"/>
+                                <DataGridTextColumn Header="处理结果" Binding="{Binding Outcome}" Width="112"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <StackPanel x:Name="ArrivalsEmpty" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12">
+                            <TextBlock Text="&#xE8A7;" Style="{StaticResource IconTextStyle}" FontSize="29" HorizontalAlignment="Center"
+                                       Foreground="{DynamicResource TextPlaceholder}" Margin="0,0,0,10"/>
+                            <TextBlock Text="暂无连入记录。" HorizontalAlignment="Center" Foreground="{DynamicResource TextSecondary}"/>
+                            <TextBlock x:Name="ArrivalsHint" Text="开始监听后，此处会显示对端的连接和数据报。"
+                                       Style="{StaticResource HintTextStyle}" TextWrapping="Wrap" TextAlignment="Center" Margin="0,6,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,18 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\NetDeck.Domain\NetDeck.Domain.csproj" />
+    <ProjectReference Include="..\NetDeck.Probes\NetDeck.Probes.csproj" />
+    <ProjectReference Include="..\NetDeck.Windows\NetDeck.Windows.csproj" />
+    <ProjectReference Include="..\NetDeck.Capture\NetDeck.Capture.csproj" />
+    <ProjectReference Include="..\NetDeck.Persistence\NetDeck.Persistence.csproj" />
+    <ProjectReference Include="..\NetDeck.Reporting\NetDeck.Reporting.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

@@ -1,0 +1,197 @@
+<UserControl x:Class="NetDeck.Desktop.Pages.HistoryPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.InputBindings>
+        <KeyBinding Key="F" Modifiers="Control" Command="{x:Static ApplicationCommands.Find}"/>
+        <KeyBinding Key="F5" Command="{x:Static NavigationCommands.Refresh}"/>
+    </UserControl.InputBindings>
+    <UserControl.CommandBindings>
+        <CommandBinding Command="{x:Static ApplicationCommands.Find}" Executed="SearchFocus_Executed"/>
+        <CommandBinding Command="{x:Static NavigationCommands.Refresh}" Executed="Refresh_Click"/>
+    </UserControl.CommandBindings>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Style="{StaticResource CardStyle}" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" MinWidth="180"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel Margin="0,0,12,0">
+                        <Button x:Name="ClearSearchButton" DockPanel.Dock="Right" Style="{StaticResource NavIconButtonStyle}"
+                                Margin="4,0,0,0" Visibility="Collapsed" Click="ClearSearch_Click"
+                                ToolTip="清除搜索" AutomationProperties.Name="清除搜索">
+                            <TextBlock Text="&#xE711;" Style="{StaticResource IconTextStyle}"/>
+                        </Button>
+                        <TextBox x:Name="SearchInput" TextChanged="Search_TextChanged"
+                                 Tag="搜索目标、任务、标签或备注" ToolTip="搜索记录（Ctrl+F）"
+                                 AutomationProperties.Name="搜索历史记录"/>
+                    </DockPanel>
+                    <Border Grid.Column="1" Style="{StaticResource PillTrackStyle}" HorizontalAlignment="Left">
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton x:Name="ViewTimeline" Content="时间线" Style="{StaticResource PillTabStyle}"
+                                         GroupName="historyView" IsChecked="True" Checked="View_Checked"/>
+                            <RadioButton x:Name="ViewGrouped" Content="按目标聚合" Style="{StaticResource PillTabStyle}"
+                                         GroupName="historyView" Checked="View_Checked"/>
+                        </StackPanel>
+                    </Border>
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="12,0,0,0">
+                        <Button Content="文件夹…" Style="{StaticResource SecondaryButtonStyle}" Click="OpenMenu_Click" Margin="0,0,8,0">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="打开报告文件夹" Click="OpenReportFolder_Click"/>
+                                    <MenuItem Header="打开证据文件夹" Click="OpenFolder_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                        <Button Content="刷新" Style="{StaticResource SecondaryButtonStyle}" Click="Refresh_Click"
+                                ToolTip="刷新历史记录（F5）"/>
+                    </StackPanel>
+                </Grid>
+                <WrapPanel Margin="0,8,0,0">
+                    <TextBlock x:Name="SelectionText" VerticalAlignment="Center" Margin="0,4,12,4"
+                               Style="{StaticResource HintTextStyle}"/>
+                    <Button x:Name="OpenGroupButton" Content="查看该目标的记录" Style="{StaticResource CompactButtonStyle}"
+                            Visibility="Collapsed" Click="OpenGroup_Click"/>
+                    <WrapPanel x:Name="SelectionActions" Visibility="Collapsed">
+                        <Button x:Name="OpenButton" Content="打开报告" Margin="0,0,6,0"
+                                Style="{StaticResource CompactButtonStyle}" Click="OpenReport_Click"/>
+                        <Button x:Name="RerunButton" Content="重新运行" Margin="0,0,6,0"
+                                Style="{StaticResource CompactButtonStyle}" Click="Rerun_Click"/>
+                        <Button x:Name="CompareButton" Content="对比两次…" Margin="0,0,6,0"
+                                Style="{StaticResource CompactButtonStyle}"
+                                ToolTip="选中两条记录，逐项比较结论与耗时变化" ToolTipService.ShowOnDisabled="True"
+                                Click="Compare_Click"/>
+                        <Button x:Name="ExportButton" Content="导出所选…" Margin="0,0,6,0"
+                                Style="{StaticResource CompactButtonStyle}" Click="Export_Click"/>
+                        <Button x:Name="MoreButton" Content="更多操作…" Style="{StaticResource CompactButtonStyle}" Click="OpenMenu_Click">
+                            <Button.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem x:Name="ActionCopy" Header="复制所选" Click="Copy_Click"/>
+                                    <MenuItem x:Name="ActionMeta" Header="标签与备注…" Click="EditMeta_Click"/>
+                                    <Separator/>
+                                    <MenuItem x:Name="ActionDelete" Header="删除所选" InputGestureText="Delete" Click="Delete_Click"/>
+                                </ContextMenu>
+                            </Button.ContextMenu>
+                        </Button>
+                    </WrapPanel>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" Style="{StaticResource CardStyle}">
+            <Grid>
+                <!-- 时间线：全部记录按时间倒序 -->
+                <DataGrid x:Name="HistoryGrid" Style="{StaticResource DataGridStyle}"
+                          SelectionMode="Extended" SelectionChanged="Selection_Changed"
+                          MouseDoubleClick="HistoryGrid_DoubleClick"
+                          PreviewMouseRightButtonDown="HistoryGrid_RightClick"
+                          CanUserDeleteRows="False" AutomationProperties.Name="历史记录时间线"
+                          PreviewKeyDown="HistoryGrid_KeyDown">
+                    <!-- 右键菜单：与按钮同一组操作，可用状态随选中数量变化 -->
+                    <DataGrid.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem x:Name="MenuOpen" Header="打开报告" Click="OpenReport_Click"/>
+                            <MenuItem x:Name="MenuExport" Header="导出所选…" Click="Export_Click"/>
+                            <MenuItem x:Name="MenuCopy" Header="复制所选" Click="Copy_Click"/>
+                            <MenuItem x:Name="MenuRerun" Header="重新运行" Click="Rerun_Click"/>
+                            <MenuItem x:Name="MenuCompare" Header="对比两次…" Click="Compare_Click"/>
+                            <MenuItem x:Name="MenuMeta" Header="标签与备注…" Click="EditMeta_Click"/>
+                            <Separator/>
+                            <MenuItem x:Name="MenuDelete" Header="删除所选" InputGestureText="Delete"
+                                      Click="Delete_Click"/>
+                        </ContextMenu>
+                    </DataGrid.ContextMenu>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="时间" Binding="{Binding StartLocal}" Width="150"/>
+                        <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="1.4*" MinWidth="144">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Target}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="场景" Binding="{Binding ScenarioName}" Width="1.05*" MinWidth="112"/>
+                        <DataGridTextColumn Header="结论" Binding="{Binding Conclusion}" Width="1.25*" MinWidth="112">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Conclusion}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="标签" Binding="{Binding TagsText}" Width="0.75*" MinWidth="80">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding TagsText}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="备注" Binding="{Binding NoteText}" Width="1.2*" MinWidth="102">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding NoteText}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="任务 ID" Binding="{Binding Id}" Width="0.8*" MinWidth="88">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Id}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <!-- 按目标聚合：每个目标一行，便于看某台主机被检查过多少次 -->
+                <DataGrid x:Name="GroupGrid" Style="{StaticResource DataGridStyle}"
+                          Visibility="Collapsed" IsReadOnly="True" CanUserAddRows="False"
+                          AutomationProperties.Name="按目标聚合" SelectionMode="Single"
+                          SelectionChanged="Selection_Changed" MouseDoubleClick="GroupGrid_DoubleClick"
+                          PreviewKeyDown="GroupGrid_KeyDown">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="1.4*" MinWidth="144">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding Target}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="记录数" Binding="{Binding Count}" Width="90"/>
+                        <DataGridTextColumn Header="最近一次" Binding="{Binding LastLocal}" Width="170"/>
+                        <DataGridTextColumn Header="最近的场景" Binding="{Binding LastScenario}" Width="180"/>
+                        <DataGridTextColumn Header="最近结论" Binding="{Binding LastConclusion}" Width="*" MinWidth="112">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+                                    <Setter Property="ToolTip" Value="{Binding LastConclusion}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <StackPanel x:Name="HistoryEmptyPanel" Visibility="{Binding Visibility, ElementName=HistoryEmpty}"
+                            VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock Style="{StaticResource EmptyIconStyle}" Text="&#xE81C;"/>
+                    <TextBlock x:Name="HistoryEmpty" Visibility="Collapsed" Style="{StaticResource EmptyStateStyle}"
+                               TextWrapping="Wrap" Margin="16,0,16,0"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <TextBlock Grid.Row="2" x:Name="HistoryStatus" TextWrapping="Wrap" Margin="4,8,0,0"
+                   Style="{StaticResource StatusLineStyle}"/>
+    </Grid>
+</UserControl>

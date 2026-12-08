@@ -1,0 +1,19 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/NetDeck.Application/NetDeck.Application.csproj" />
+    <Project Path="src/NetDeck.Capture/NetDeck.Capture.csproj" />
+    <Project Path="src/NetDeck.Cli/NetDeck.Cli.csproj" />
+    <Project Path="src/NetDeck.Desktop/NetDeck.Desktop.csproj" />
+    <Project Path="src/NetDeck.Domain/NetDeck.Domain.csproj" />
+    <Project Path="src/NetDeck.Listener/NetDeck.Listener.csproj" />
+    <Project Path="src/NetDeck.Persistence/NetDeck.Persistence.csproj" />
+    <Project Path="src/NetDeck.Probes/NetDeck.Probes.csproj" />
+    <Project Path="src/NetDeck.Reporting/NetDeck.Reporting.csproj" />
+    <Project Path="src/NetDeck.Windows/NetDeck.Windows.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/NetDeck.Domain.Tests/NetDeck.Domain.Tests.csproj" />
+    <Project Path="tests/NetDeck.IntegrationTests/NetDeck.IntegrationTests.csproj" />
+    <Project Path="tests/NetDeck.Probes.Tests/NetDeck.Probes.Tests.csproj" />
+  </Folder>
+</Solution>

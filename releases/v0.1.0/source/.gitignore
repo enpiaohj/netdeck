@@ -1,0 +1,43 @@
+# ---- .NET build outputs ----
+bin/
+obj/
+out/
+publish/
+artifacts/
+*.user
+*.suo
+.vs/
+.idea/
+
+# ---- Test results ----
+TestResults/
+*.trx
+coverage/
+
+# ---- Release snapshots：源码与 CHANGELOG 入库，二进制产物不入库 ----
+# （git 无法在已排除的父目录内重新包含文件，需先放行目录本身）
+releases/**
+!releases/**/
+!releases/**/source/**
+!releases/**/CHANGELOG.md
+
+# ---- 本地环境专用文件（不得入库，含真实凭据/本机路径） ----
+testsettings.local.json
+**/testsettings.local.json
+*.local.json
+!*.example.json
+
+# ---- 日志与临时文件 ----
+logs/
+*.log
+.tmp/
+*.tmp
+
+# 报告输出（含内网测试信息，不入库）
+reports/
+
+# NetDeck：界面原型与方案草稿（本地交付物，不入库）
+outputs/
+
+# 设计文档与方案仅保存在本地，不入库、不公开
+docs/
