@@ -1,0 +1,9 @@
+<!-- 16-32 px 简化字形：去掉厚度与特效，加粗连线与节点保证小尺寸可读。由 gen_icon_xaml.py 生成（勿手改）。 -->
+<Grid Width="1024" Height="1024" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+  <Border Width="944" Height="944" CornerRadius="210">
+    <Border.Background><LinearGradientBrush StartPoint="0.2,0" EndPoint="0.8,1" MappingMode="RelativeToBoundingBox"><GradientStop Color="#FF22397E" Offset="0" /><GradientStop Color="#FF0C1842" Offset="1" /></LinearGradientBrush></Border.Background>
+    <Canvas Width="944" Height="944">
+      <Line X1="472" Y1="472" X2="230" Y2="250" StrokeThickness="70" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#FF4F8EFF" /><Line X1="472" Y1="472" X2="714" Y2="238" StrokeThickness="70" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#FF4F8EFF" /><Line X1="472" Y1="472" X2="722" Y2="700" StrokeThickness="70" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#FF4F8EFF" /><Line X1="472" Y1="472" X2="240" Y2="704" StrokeThickness="70" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Stroke="#FF4F8EFF" /><Ellipse Width="300" Height="300" Canvas.Left="322" Canvas.Top="322" Fill="#FF2D78FF" Stroke="#FFE8FAFF" StrokeThickness="26" /><Ellipse Width="200" Height="200" Canvas.Left="130" Canvas.Top="150" Fill="#FF58D0FF" Stroke="#FFE8FAFF" StrokeThickness="24" /><Ellipse Width="200" Height="200" Canvas.Left="614" Canvas.Top="138" Fill="#FF34D673" Stroke="#FFE8FAFF" StrokeThickness="24" /><Ellipse Width="200" Height="200" Canvas.Left="622" Canvas.Top="600" Fill="#FF58D0FF" Stroke="#FFE8FAFF" StrokeThickness="24" /><Ellipse Width="200" Height="200" Canvas.Left="140" Canvas.Top="604" Fill="#FF58D0FF" Stroke="#FFE8FAFF" StrokeThickness="24" />
+    </Canvas>
+  </Border>
+</Grid>

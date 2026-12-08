@@ -1,0 +1,64 @@
+<!-- 语义色板：深色。键名与浅色版一一对应。 -->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <SolidColorBrush x:Key="PrimaryBrush" Color="#5B9BFF"/>
+    <SolidColorBrush x:Key="PrimaryHoverBrush" Color="#7AAEFF"/>
+    <SolidColorBrush x:Key="PrimaryPressedBrush" Color="#3F7FE0"/>
+    <SolidColorBrush x:Key="OnPrimaryBrush" Color="#0B1220"/>
+    <SolidColorBrush x:Key="NavActiveBackground" Color="#26355A"/>
+    <Color x:Key="NavActiveColor">#26355A</Color>
+
+    <!-- 左侧导航（深色海军蓝，浅色与深色主题通用） -->
+    <SolidColorBrush x:Key="NavSurface" Color="#0E1A2E"/>
+    <SolidColorBrush x:Key="NavText" Color="#E5EDF8"/>
+    <SolidColorBrush x:Key="NavMuted" Color="#8FA5C2"/>
+    <SolidColorBrush x:Key="NavHover" Color="#18294A"/>
+    <SolidColorBrush x:Key="NavSelected" Color="#223F70"/>
+    <SolidColorBrush x:Key="NavIndicator" Color="#6CB4FF"/>
+    <SolidColorBrush x:Key="WindowBackground" Color="#1B1D22"/>
+    <SolidColorBrush x:Key="LayerBackground" Color="#202329"/>
+    <SolidColorBrush x:Key="CardBackground" Color="#272A31"/>
+    <SolidColorBrush x:Key="SubtleBackground" Color="#2F333B"/>
+    <SolidColorBrush x:Key="InputBackground" Color="#1F2228"/>
+    <SolidColorBrush x:Key="PopupBackground" Color="#2B2E35"/>
+    <SolidColorBrush x:Key="OverlayBackground" Color="#80000000"/>
+    <SolidColorBrush x:Key="PressedBackground" Color="#353941"/>
+    <SolidColorBrush x:Key="DisabledBackground" Color="#2A2D33"/>
+    <SolidColorBrush x:Key="HoverBackground" Color="#0FFFFFFF"/>
+    <SolidColorBrush x:Key="RowHoverBackground" Color="#30343C"/>
+    <SolidColorBrush x:Key="HeaderBackground" Color="#2B2E35"/>
+    <SolidColorBrush x:Key="GridLineBrush" Color="#33373F"/>
+
+    <SolidColorBrush x:Key="TextPrimary" Color="#F3F4F6"/>
+    <Color x:Key="TextPrimaryColor">#F3F4F6</Color>
+    <SolidColorBrush x:Key="TextSecondary" Color="#C3C8D1"/>
+    <SolidColorBrush x:Key="TextTertiary" Color="#9AA1AD"/>
+    <SolidColorBrush x:Key="TextDisabled" Color="#6B7280"/>
+    <SolidColorBrush x:Key="TextPlaceholder" Color="#7D8592"/>
+
+    <SolidColorBrush x:Key="BorderLight" Color="#363B44"/>
+    <SolidColorBrush x:Key="BorderStrong" Color="#6A717D"/>
+    <SolidColorBrush x:Key="BorderInput" Color="#4A505B"/>
+
+    <SolidColorBrush x:Key="StatusPass" Color="#16A34A"/>
+    <SolidColorBrush x:Key="StatusWarning" Color="#D97706"/>
+    <SolidColorBrush x:Key="StatusFail" Color="#DC2626"/>
+    <SolidColorBrush x:Key="StatusUnconfirmed" Color="#6B7280"/>
+    <SolidColorBrush x:Key="PassSoftBackground" Color="#1D3A22"/>
+    <SolidColorBrush x:Key="PassInk" Color="#6FD66F"/>
+    <SolidColorBrush x:Key="WarnSoftBackground" Color="#453615"/>
+    <SolidColorBrush x:Key="WarnSoftBorder" Color="#8A6A1E"/>
+    <SolidColorBrush x:Key="WarnInk" Color="#FFD06A"/>
+    <SolidColorBrush x:Key="FailSoftBackground" Color="#482326"/>
+    <SolidColorBrush x:Key="FailInk" Color="#FF9B9B"/>
+    <!-- 实心状态色块上的文字 -->
+    <SolidColorBrush x:Key="OnWarningBrush" Color="#2B1900"/>
+    <SolidColorBrush x:Key="OnFailBrush" Color="#FFFFFF"/>
+    <!-- “未检查”斜纹 -->
+    <LinearGradientBrush x:Key="HatchBrush" MappingMode="Absolute" SpreadMethod="Repeat" StartPoint="0,0" EndPoint="5,5">
+        <GradientStop Color="#2F333B" Offset="0"/>
+        <GradientStop Color="#2F333B" Offset="0.5"/>
+        <GradientStop Color="#272A31" Offset="0.5"/>
+        <GradientStop Color="#272A31" Offset="1"/>
+    </LinearGradientBrush>
+</ResourceDictionary>

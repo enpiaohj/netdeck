@@ -1,0 +1,166 @@
+<UserControl x:Class="NetDeck.Desktop.Pages.LocalSnapshotPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <DataTemplate x:Key="SnapshotFieldTemplate">
+            <Grid Margin="0,4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="100"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Label}" Foreground="{DynamicResource TextSecondary}" TextWrapping="Wrap"/>
+                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap"/>
+            </Grid>
+        </DataTemplate>
+        <DataTemplate x:Key="SnapshotGroupTemplate">
+            <StackPanel Margin="0,4">
+                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" Margin="0,5,0,4" TextWrapping="Wrap">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Title}" Value="{x:Null}">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+                <ItemsControl ItemsSource="{Binding Fields}" ItemTemplate="{StaticResource SnapshotFieldTemplate}"/>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="SnapshotSectionTemplate">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,6"/>
+                    <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource SnapshotGroupTemplate}"/>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+        <Style x:Key="SnapshotColumnStyle" TargetType="TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,0,12,0"/>
+        </Style>
+        <ItemsPanelTemplate x:Key="SnapshotColumns">
+            <UniformGrid Columns="3"/>
+        </ItemsPanelTemplate>
+        <DataTemplate x:Key="SnapshotTableRowTemplate">
+            <Border BorderBrush="{DynamicResource BorderLight}" BorderThickness="0,1,0,0" Padding="0,7">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="RowName" Text="{Binding Title}" Style="{StaticResource SnapshotColumnStyle}"
+                               FontWeight="SemiBold" AutomationProperties.HeadingLevel="Level3"/>
+                    <ItemsControl x:Name="Values" Grid.Column="1" ItemsSource="{Binding Fields}" ItemsPanel="{StaticResource SnapshotColumns}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Value}" Style="{StaticResource SnapshotColumnStyle}"
+                                           AutomationProperties.HelpText="{Binding Label}"/>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <TextBlock x:Name="EmptyRow" Grid.ColumnSpan="2" Text="{Binding Fields[0].Value}" Visibility="Collapsed"
+                               Foreground="{DynamicResource TextSecondary}"/>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Title}" Value="{x:Null}">
+                    <Setter TargetName="RowName" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="Values" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="EmptyRow" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="SnapshotTableTemplate">
+            <Border Style="{StaticResource CardStyle}">
+                <StackPanel>
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource SectionTitleStyle}" Margin="0,0,0,10"
+                               AutomationProperties.HeadingLevel="Level2"/>
+                    <Grid x:Name="TableHeaders" Margin="0,0,0,6" TextElement.Foreground="{DynamicResource TextSecondary}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="3*"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding RowLabel}"/>
+                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Groups[0].Fields}" ItemsPanel="{StaticResource SnapshotColumns}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Label}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Groups}" ItemTemplate="{StaticResource SnapshotTableRowTemplate}"/>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Groups[0].Title}" Value="{x:Null}">
+                    <Setter TargetName="TableHeaders" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <Grid TextElement.Foreground="{DynamicResource TextPrimary}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Border Style="{StaticResource CardStyle}" Padding="14,12" Margin="0,0,0,12">
+            <StackPanel>
+                <DockPanel LastChildFill="False">
+                    <Button x:Name="CollectButton" Content="采集快照" Style="{StaticResource PrimaryButtonStyle}"
+                            MinWidth="106" Margin="0,0,8,0" Click="Collect_Click"/>
+                    <Button x:Name="SaveButton" Style="{StaticResource SecondaryButtonStyle}" MinWidth="110"
+                            Click="Save_Click" AutomationProperties.Name="保存为 TXT" IsEnabled="False">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE74E;" Margin="0,0,7,0"/>
+                            <TextBlock Text="保存为 TXT"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="ClearPreviewButton" Content="清除预览" Style="{StaticResource SecondaryButtonStyle}"
+                            Margin="8,0,0,0" IsEnabled="False" Click="ClearPreview_Click"
+                            ToolTip="清除本页快照，保留已保存的 TXT 文件"/>
+                    <CheckBox x:Name="HideIdentifiers" DockPanel.Dock="Right" VerticalAlignment="Center"
+                              Content="隐藏设备、账户和网络标识" IsChecked="False" IsEnabled="False"
+                              Checked="Privacy_Changed" Unchecked="Privacy_Changed"/>
+                </DockPanel>
+                <ProgressBar x:Name="CollectProgress" Height="3" IsIndeterminate="True" Visibility="Collapsed" Margin="0,8,0,0"
+                             AutomationProperties.Name="正在采集本机快照"/>
+                <TextBlock x:Name="SnapshotStatus" Style="{StaticResource HintTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap"
+                           AutomationProperties.LiveSetting="Polite" Visibility="Collapsed"/>
+                <TextBlock x:Name="PrivacyNotice" Foreground="{DynamicResource TextSecondary}" Margin="0,6,0,0"
+                           Text="保存的文件将包含计算机名、用户和网络地址。" TextWrapping="Wrap" Visibility="Collapsed"/>
+            </StackPanel>
+        </Border>
+
+        <Border Grid.Row="1" x:Name="EmptyState" Style="{StaticResource CardStyle}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Margin="20">
+                <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE770;" FontSize="34" HorizontalAlignment="Center"
+                           Foreground="{DynamicResource TextSecondary}" Margin="0,0,0,12"/>
+                <TextBlock x:Name="EmptyTitle" Text="尚未采集本机快照。" FontSize="16" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="采集后可查看并保存系统、磁盘和网络配置。" Style="{StaticResource HintTextStyle}"
+                           TextAlignment="Center" TextWrapping="Wrap" Margin="0,6,0,0"/>
+            </StackPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" x:Name="SnapshotScroll" Visibility="Collapsed"
+                      Style="{StaticResource PageScrollViewerStyle}" AutomationProperties.Name="本机快照内容">
+            <StackPanel>
+                <TextBlock x:Name="CapturedAt" Style="{StaticResource HintTextStyle}" Margin="2,0,0,8"/>
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <ContentControl x:Name="SystemCard" ContentTemplate="{StaticResource SnapshotSectionTemplate}"/>
+                    <ContentControl Grid.Column="2" x:Name="MemoryCard" ContentTemplate="{StaticResource SnapshotSectionTemplate}"/>
+                </Grid>
+                <ContentControl x:Name="DiskCard" ContentTemplate="{StaticResource SnapshotTableTemplate}" Margin="0,0,0,12"/>
+                <ContentControl x:Name="NetworkCard" ContentTemplate="{StaticResource SnapshotTableTemplate}"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
