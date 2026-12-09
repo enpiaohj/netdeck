@@ -1,0 +1,32 @@
+<Window x:Class="NetDeck.Desktop.RunMetaWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="编辑标签与备注" Width="480" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" Icon="Assets/NetDeck.ico"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Background="{DynamicResource WindowBackground}">
+    <StackPanel Margin="20">
+        <TextBlock Text="编辑标签与备注" FontSize="18" FontWeight="SemiBold"
+                   Foreground="{DynamicResource TextPrimary}"/>
+        <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,6,0,14" TextWrapping="Wrap"
+                   Text="标签与备注用于日后检索。搜索框会同时匹配标签和备注内容。"/>
+
+        <TextBlock Text="标签" Style="{StaticResource FieldLabelStyle}"/>
+        <TextBox x:Name="TagInput" Margin="0,4,0,0" MaxLength="200"
+                 ToolTip="多个标签用逗号或顿号分隔，最多 10 个"/>
+        <TextBlock x:Name="TagError" Style="{StaticResource HintTextStyle}" Margin="0,4,0,0"
+                   Foreground="{DynamicResource StatusFail}" Visibility="Collapsed"/>
+
+        <TextBlock Text="备注" Style="{StaticResource FieldLabelStyle}" Margin="0,12,0,0"/>
+        <TextBox x:Name="NoteInput" Margin="0,4,0,0" Height="96" AcceptsReturn="True"
+                 TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" MaxLength="500"
+                 Tag="例如：客户现场反馈登录慢，初查为 DNS 解析超时"/>
+
+        <DockPanel Margin="0,18,0,0" LastChildFill="False">
+            <Button DockPanel.Dock="Left" Content="取消" Style="{StaticResource SecondaryButtonStyle}"
+                    MinWidth="88" IsCancel="True" Click="Cancel_Click"/>
+            <Button DockPanel.Dock="Right" Content="保存" Style="{StaticResource PrimaryButtonStyle}"
+                    MinWidth="96" IsDefault="True" Click="Save_Click"/>
+        </DockPanel>
+    </StackPanel>
+</Window>

@@ -439,7 +439,7 @@ public static class Program
     private static void PrintUsage()
     {
         Console.WriteLine("""
-            NetDeck v0.1.0 —— Windows 网络与服务诊断
+            NetDeck v0.2.0 —— Windows 网络与服务诊断
 
             用法：
               NetDeck.Cli tcp <host:port>                 TCP 连接检查

@@ -1,0 +1,115 @@
+<ui:FluentWindow x:Class="NetDeck.Desktop.TargetListWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="管理目标清单" Icon="Assets/NetDeck.ico"
+        Width="940" Height="640" MinWidth="780" MinHeight="500"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI" FontSize="13"
+        Foreground="{DynamicResource TextPrimary}" Background="{DynamicResource WindowBackground}"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <ui:TitleBar Title="管理目标清单" ShowMinimize="False" ShowMaximize="False">
+            <ui:TitleBar.Icon>
+                <ui:ImageIcon Source="pack://application:,,,/NetDeck;component/Assets/NetDeck.ico"/>
+            </ui:TitleBar.Icon>
+        </ui:TitleBar>
+
+        <Grid Grid.Row="1" Margin="16,4,16,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="12"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 清单列表 -->
+            <Border Style="{StaticResource CardStyle}" Padding="0,10,0,10">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="16,0,12,8">
+                        <TextBlock Text="目标清单" Style="{StaticResource SectionTitleStyle}" VerticalAlignment="Center" Margin="0"/>
+                        <Button HorizontalAlignment="Right" Style="{StaticResource CompactButtonStyle}" Click="New_Click"
+                                AutomationProperties.Name="新建目标清单">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource IconTextStyle}" Text="&#xE710;" FontSize="11" Margin="0,0,6,0"/>
+                                <TextBlock Text="新建"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBlock x:Name="EmptyHint" DockPanel.Dock="Top" Margin="16,0,12,8" TextWrapping="Wrap"
+                               Visibility="Collapsed" Style="{StaticResource HintTextStyle}"
+                               Text="还没有目标清单。可新建一份，或从文本文件导入（每行一个地址）。"/>
+                    <ListBox x:Name="ListList" BorderThickness="0" Background="Transparent"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             SelectionChanged="ListList_SelectionChanged" AutomationProperties.Name="目标清单列表">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextPrimary}"/>
+                                    <TextBlock Text="{Binding Summary}" FontSize="11" TextTrimming="CharacterEllipsis"
+                                               Foreground="{DynamicResource TextTertiary}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- 编辑区 -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="12"/>
+                            <ColumnDefinition Width="1.2*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock Text="名称" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="NameInput" Tag="如：生产域控制器" AutomationProperties.Name="清单名称"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="标签（可选）" Style="{StaticResource FieldLabelStyle}"/>
+                            <TextBox x:Name="TagsInput" Tag="用逗号分隔，如：域控制器、生产"
+                                     AutomationProperties.Name="清单标签" TextChanged="TagsInput_TextChanged"/>
+                        </StackPanel>
+                    </Grid>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,14,0,0">
+                        <TextBlock Text="说明（可选）" Style="{StaticResource FieldLabelStyle}"/>
+                        <TextBox x:Name="DescInput" Tag="这份清单的用途" AutomationProperties.Name="清单说明"/>
+                    </StackPanel>
+                    <Grid DockPanel.Dock="Top" Margin="0,14,0,4">
+                        <TextBlock Text="目标列表" Style="{StaticResource FieldLabelStyle}" Margin="0"/>
+                        <TextBlock x:Name="EntriesState" HorizontalAlignment="Right" FontSize="12"/>
+                    </Grid>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource HintTextStyle}" Margin="0,8,0,0" TextWrapping="Wrap"
+                               Text="每行一个地址，如 192.0.2.11、dc01.corp.example.com 或 主机:端口；# 之后为注释；行内空格之后的文字视为说明。"/>
+                    <TextBox x:Name="EntriesInput" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" TextWrapping="NoWrap"
+                             FontFamily="Cascadia Mono, Consolas" FontSize="12" MinHeight="200"
+                             Tag="192.0.2.11&#x0a;192.0.2.15&#x0a;dc01.corp.example.com"
+                             AutomationProperties.Name="目标列表" TextChanged="EntriesInput_TextChanged"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- 底栏 -->
+        <Grid Grid.Row="2" Margin="16,12,16,16">
+            <TextBlock x:Name="StatusText" VerticalAlignment="Center" Style="{StaticResource HintTextStyle}"
+                       TextTrimming="CharacterEllipsis" Margin="0,0,16,0"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button x:Name="DeleteButton" Content="删除" Margin="0,0,8,0" MinWidth="72" Click="Delete_Click"/>
+                <Button x:Name="ImportButton" Content="从文件导入…" Margin="0,0,8,0" MinWidth="96" Click="Import_Click"
+                        AutomationProperties.Name="从文件导入目标清单"/>
+                <Button x:Name="SaveAsButton" Content="另存为" Margin="0,0,8,0" MinWidth="72" Click="SaveAs_Click"/>
+                <Button x:Name="SaveButton" Content="保存" Margin="0,0,16,0" MinWidth="72"
+                        Style="{StaticResource PrimaryButtonStyle}" Click="Save_Click"/>
+                <Button Content="关闭" MinWidth="72" IsCancel="True" Click="Close_Click"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</ui:FluentWindow>

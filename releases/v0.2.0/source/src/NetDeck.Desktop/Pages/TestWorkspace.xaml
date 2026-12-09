@@ -1,0 +1,16 @@
+<UserControl x:Class="NetDeck.Desktop.Pages.TestWorkspace"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <DockPanel>
+        <!-- 场景 / 协议专项共用的目标输入；无边框窄行，仅这两种检查方式显示 -->
+        <Grid x:Name="TargetBar" DockPanel.Dock="Top" Margin="0,0,0,10" Visibility="Collapsed">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*" MaxWidth="450"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="目标" Style="{StaticResource FieldLabelStyle}" VerticalAlignment="Center" Margin="2,0,8,0"/>
+            <ComboBox x:Name="Target" Grid.Column="1" Tag="IP 或主机名" IsEditable="True" AutomationProperties.Name="检查目标"/>
+        </Grid>
+        <ContentControl x:Name="Editor" Focusable="False"/>
+    </DockPanel>
+</UserControl>

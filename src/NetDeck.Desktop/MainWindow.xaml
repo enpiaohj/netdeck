@@ -192,7 +192,7 @@
                     <!-- 状态栏 -->
                     <Border Grid.Row="3" BorderBrush="{DynamicResource BorderLight}" BorderThickness="0,1,0,0" Padding="16,5">
                         <DockPanel>
-                            <TextBlock DockPanel.Dock="Right" x:Name="VersionText" Text="v0.1.0" FontSize="11"
+                            <TextBlock DockPanel.Dock="Right" x:Name="VersionText" Text="v0.2.0" FontSize="11"
                                        Foreground="{DynamicResource TextTertiary}"/>
                             <TextBlock x:Name="StatusText" Text="就绪" FontSize="12" TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextSecondary}"
