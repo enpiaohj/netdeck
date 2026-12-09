@@ -1,10 +1,11 @@
 <UserControl x:Class="NetDeck.Desktop.Pages.SourceComparePage"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ScrollViewer Style="{StaticResource PageScrollViewerStyle}">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition Height="*" MinHeight="170"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
@@ -24,6 +25,7 @@
                              TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                              Tag="例如 fs01.corp.example.com 或 192.0.2.15:445"/>
                     <Grid>
+                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="190"/>
                             <ColumnDefinition Width="150"/>
@@ -40,11 +42,11 @@
                             <TextBox x:Name="ExtraPortsInput" Tag="如 tcp/8443" TextChanged="ExtraPorts_Changed"
                                      ToolTip="一行一个或逗号分隔，格式 tcp/端口 或 udp/端口"/>
                         </StackPanel>
-                        <CheckBox Grid.Column="2" x:Name="VerifyProtocolCheck" Content="验证应用协议"
-                                  IsChecked="True" VerticalAlignment="Bottom" Margin="0,0,14,8"
+                        <CheckBox Grid.Row="1" x:Name="VerifyProtocolCheck" Content="验证应用协议"
+                                  IsChecked="True" VerticalAlignment="Top" Margin="0,8,0,0"
                                   ToolTip="对有只读协议检查的端口执行最小握手，结论可达到“可用”"/>
-                        <TextBlock Grid.Column="3" x:Name="PortsSummary" Style="{StaticResource HintTextStyle}"
-                                   VerticalAlignment="Bottom" Margin="0,0,0,8" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="3" x:Name="PortsSummary" Style="{StaticResource HintTextStyle}"
+                                   VerticalAlignment="Top" Margin="0,10,0,0" TextWrapping="Wrap"/>
                     </Grid>
                 </StackPanel>
 
@@ -180,4 +182,5 @@
         <TextBlock Grid.Row="2" x:Name="ProgressText" TextWrapping="Wrap" Margin="4,8,0,0"
                    Style="{StaticResource StatusLineStyle}"/>
     </Grid>
+    </ScrollViewer>
 </UserControl>

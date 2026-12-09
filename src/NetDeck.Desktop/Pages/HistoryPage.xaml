@@ -110,8 +110,8 @@
                         </ContextMenu>
                     </DataGrid.ContextMenu>
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="时间" Binding="{Binding StartLocal}" Width="150"/>
-                        <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="1.4*" MinWidth="144">
+                        <DataGridTextColumn Header="时间" Binding="{Binding StartLocal}" Width="Auto" MinWidth="150"/>
+                        <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="1.4*" MinWidth="130">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -119,8 +119,8 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="场景" Binding="{Binding ScenarioName}" Width="1.05*" MinWidth="112"/>
-                        <DataGridTextColumn Header="结论" Binding="{Binding Conclusion}" Width="1.25*" MinWidth="112">
+                        <DataGridTextColumn Header="场景" Binding="{Binding ScenarioName}" Width="1.05*" MinWidth="96"/>
+                        <DataGridTextColumn Header="结论" Binding="{Binding Conclusion}" Width="1.25*" MinWidth="104">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -136,7 +136,7 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="备注" Binding="{Binding NoteText}" Width="1.2*" MinWidth="102">
+                        <DataGridTextColumn Header="备注" Binding="{Binding NoteText}" Width="1.2*" MinWidth="80">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
@@ -144,7 +144,7 @@
                                 </Style>
                             </DataGridTextColumn.ElementStyle>
                         </DataGridTextColumn>
-                        <DataGridTextColumn Header="任务 ID" Binding="{Binding Id}" Width="0.8*" MinWidth="88">
+                        <DataGridTextColumn Header="任务 ID" Binding="{Binding Id}" Width="0.8*" MinWidth="72">
                             <DataGridTextColumn.ElementStyle>
                                 <Style TargetType="TextBlock">
                                     <Setter Property="TextTrimming" Value="CharacterEllipsis"/>

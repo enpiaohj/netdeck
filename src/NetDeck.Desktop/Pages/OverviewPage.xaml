@@ -160,7 +160,7 @@
                                     </Style>
                                 </DataGrid.Style>
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="时间" Binding="{Binding StartLocal}" Width="1.2*" MinWidth="110"
+                                    <DataGridTextColumn Header="时间" Binding="{Binding StartLocal}" Width="1.2*" MinWidth="148"
                                                         ElementStyle="{StaticResource RecentCellTextStyle}"/>
                                     <DataGridTextColumn Header="目标" Binding="{Binding Target}" Width="1.4*" MinWidth="76"
                                                         ElementStyle="{StaticResource RecentCellTextStyle}"/>
