@@ -66,6 +66,9 @@ public sealed record AppSettings
     public int CaptureSnapBytes { get; init; } = 128;
 
     // ---- 数据与隐私 ----
+    /// <summary>启动后自动检查一次更新（默认关闭；只提示，不下载）。</summary>
+    public bool AutoCheckUpdates { get; init; }
+
     public int RetentionDays { get; init; } = 30;
 
     /// <summary>

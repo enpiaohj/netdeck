@@ -69,6 +69,22 @@ public partial class MainWindow : Window
         AppServices.Instance.StatusMessage += (_, msg) => Dispatcher.BeginInvoke(() =>
             StatusText.Text = msg);
 
+        // 默认关闭：仅在用户于“设置 → 关于与环境”中开启后，启动约 8 秒后查询一次，只提示；失败时不打扰
+        Loaded += async (_, _) =>
+        {
+            if (!AppServices.Instance.Settings.Current.AutoCheckUpdates) return;
+            try
+            {
+                await Task.Delay(TimeSpan.FromSeconds(8));
+                var result = await UpdateChecker.CheckAsync(NetDeckInfo.Version);
+                if (result.IsNewer)
+                    StatusText.Text = $"发现新版本 v{result.LatestVersion}，可在“设置 → 关于与环境”查看。";
+            }
+            catch (Exception)
+            {
+            }
+        };
+
         // 页面实例缓存：切换页面不重建、不丢失运行中任务与已加载结果
         var listener = new ListenerPage();
         var monitor = new MonitorPage();

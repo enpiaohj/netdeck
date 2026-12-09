@@ -54,6 +54,36 @@ public partial class SettingsPage : UserControl
         };
     }
 
+    /// <summary>手动检查更新：只读请求 GitHub 最新正式版，失败时给出可执行的提示。</summary>
+    private async void CheckUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        CheckUpdateButton.IsEnabled = false;
+        UpdateLinkBlock.Visibility = Visibility.Collapsed;
+        UpdateStatusText.Text = "正在检查…";
+        try
+        {
+            var result = await UpdateChecker.CheckAsync(NetDeckInfo.Version);
+            if (result.IsNewer)
+            {
+                UpdateStatusText.Text = $"发现新版本 v{result.LatestVersion}。";
+                UpdateLink.NavigateUri = new Uri(result.ReleaseUrl);
+                UpdateLinkBlock.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                UpdateStatusText.Text = "当前已是最新版本。";
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusText.Text = UpdateChecker.DescribeFailure(ex);
+        }
+        finally
+        {
+            CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
     private void Link_RequestNavigate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e)
     {
         e.Handled = true;
@@ -97,6 +127,7 @@ public partial class SettingsPage : UserControl
         RetentionInput.Text = s.RetentionDays.ToString();
         AutoSaveToggle.IsChecked = s.AutoExportReports;
         TrayToggle.IsChecked = s.KeepMonitoringInTray;
+        AutoUpdateToggle.IsChecked = s.AutoCheckUpdates;
         DensityComfortable.IsChecked = s.Density != DensityService.Compact;
         DensityCompact.IsChecked = s.Density == DensityService.Compact;
         SelectMonitorRules(s.Monitor);
@@ -156,6 +187,7 @@ public partial class SettingsPage : UserControl
             RetentionDays = Int(RetentionInput.Text, out var r) ? r : s.RetentionDays,
             AutoExportReports = AutoSaveToggle.IsChecked == true,
             KeepMonitoringInTray = TrayToggle.IsChecked == true,
+            AutoCheckUpdates = AutoUpdateToggle.IsChecked == true,
             Density = DensityCompact.IsChecked == true ? DensityService.Compact : DensityService.Comfortable,
             Monitor = new MonitorRules
             {

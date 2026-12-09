@@ -374,6 +374,14 @@
                                     <TextBlock x:Name="AboutVersionText"/>
                                     <TextBlock x:Name="AboutPrivilegeText" Margin="10,0,0,0"
                                                Foreground="{DynamicResource TextSecondary}"/>
+                                    <Button x:Name="CheckUpdateButton" Content="检查更新" Margin="14,-4,0,-4" Padding="10,2"
+                                            Click="CheckUpdate_Click" AutomationProperties.Name="检查更新"
+                                            ToolTip="仅在点击时向 GitHub 查询最新正式版，不发送任何个人数据"/>
+                                    <TextBlock x:Name="UpdateStatusText" Margin="10,0,0,0" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource TextSecondary}"/>
+                                    <TextBlock x:Name="UpdateLinkBlock" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed">
+                                        <Hyperlink x:Name="UpdateLink" RequestNavigate="Link_RequestNavigate">查看发布页</Hyperlink>
+                                    </TextBlock>
                                 </StackPanel>
                                 <TextBlock Grid.Row="1" Text="开发者" Margin="0,0,0,8" Foreground="{DynamicResource TextSecondary}"/>
                                 <TextBlock Grid.Row="1" Grid.Column="1" Margin="0,0,0,8">
@@ -387,12 +395,15 @@
                                 <TextBlock Grid.Row="3" Text="许可证" Foreground="{DynamicResource TextSecondary}"/>
                                 <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LicenseText"/>
                             </Grid>
+                            <CheckBox x:Name="AutoUpdateToggle" Margin="0,10,0,0" Content="启动后自动检查更新"
+                                      ToolTip="默认关闭。开启后每次启动约 8 秒后查询一次，只提示，不下载"
+                                      Checked="Setting_Changed" Unchecked="Setting_Changed"/>
                             <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,12,0,0"
                                        Text="本应用按 MIT 许可证发布；随源码分发的第三方组件清单见仓库 THIRD-PARTY-NOTICES.md。"/>
                             <Separator Margin="0,16,0,14"/>
                             <TextBlock Text="隐私与数据" Style="{StaticResource SectionTitleStyle}"/>
                             <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,6,0,0"
-                                       Text="NetDeck 不收集遥测、崩溃报告或使用统计，也不会向开发者或任何第三方发送使用数据。诊断请求仅发往您指定的目标。唯一可能的对外请求来自“AI 分析”：仅在您启用该功能并确认后，才会将脱敏后的摘要发送至所配置的 API 地址（默认 DeepSeek），可在“AI 分析”设置中关闭。"/>
+                                       Text="NetDeck 不收集遥测、崩溃报告或使用统计，也不会向开发者或任何第三方发送使用数据。诊断请求仅发往您指定的目标。仅有两类可能的对外请求，且都由您主动触发：一是“检查更新”（点击时，或在您开启“启动后自动检查更新”后每次启动一次）向 GitHub 查询最新正式版，不发送任何个人数据，也不自动下载；二是“AI 分析”，仅在您启用该功能并确认后，才会将脱敏后的摘要发送至所配置的 API 地址（默认 DeepSeek），可在“AI 分析”设置中关闭。"/>
                         </StackPanel>
                     </Border>
 
