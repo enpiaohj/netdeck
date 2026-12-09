@@ -43,6 +43,12 @@ public static class Program
 
         try
         {
+            if (command is "dns" or "ntp" or "smb" or "ldap" or "sql" or "http" or "tls" && positional.Length == 0)
+            {
+                Console.Error.WriteLine($"错误：{command} 命令需要指定目标。运行不带参数的 NetDeck.Cli 查看用法。");
+                return 2;
+            }
+
             ProbeRun run;
             switch (command)
             {
@@ -154,7 +160,8 @@ public static class Program
                     return 2;
             }
 
-            PrintRun(run);
+            if (options.ContainsKey("json")) PrintRunJson(command, run);
+            else PrintRun(run);
             return run.Transport is TransportOutcome.Success && run.Protocol is ProtocolOutcome.Success
                 ? 0 : 1;
         }
@@ -337,6 +344,26 @@ public static class Program
         },
     };
 
+    /// <summary>单项检查的 JSON 输出，字段与批量 tcp 的 --json 一致。</summary>
+    private static void PrintRunJson(string command, ProbeRun run)
+    {
+        var payload = new
+        {
+            target = run.Parameters.RequestedTarget,
+            port = run.Parameters.Port,
+            command,
+            transport = run.Transport.ToString(),
+            protocolLayer = run.Protocol.ToString(),
+            level = ConclusionEvaluator.Evaluate(run).Level.ToString(),
+            rationale = ConclusionEvaluator.Evaluate(run).Rationale,
+            elapsedMs = run.Elapsed?.TotalMilliseconds,
+            detail = run.ProtocolDetail ?? run.TransportDetail,
+            ruleVersion = ConclusionEvaluator.RuleVersion,
+        };
+        Console.WriteLine(System.Text.Json.JsonSerializer.Serialize(payload,
+            new System.Text.Json.JsonSerializerOptions { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
+    }
+
     private static void PrintRun(ProbeRun run)
     {
         var verdict = ConclusionEvaluator.Evaluate(run);
@@ -419,6 +446,7 @@ public static class Program
               NetDeck.Cli tcp <host…> --ports 445,443 --source <网卡名或本机地址> [--pack builtin.smb]
                             [--no-verify] [--json]       多目标 × 多端口批量检测（退出码 0 全部通过 / 1 有异常 / 2 用法错误）
               NetDeck.Cli dns <name> [--server ip] [--type A|SRV|MX|TXT]
+              （dns / ntp / smb / ldap / sql / http / tls 均可加 --json 输出 JSON；退出码 0 通过 / 1 有异常 / 2 用法错误）
               NetDeck.Cli ntp <ip>                        NTP 时间同步检查
               NetDeck.Cli smb <ip>                        SMB2 协商检查
               NetDeck.Cli ldap <host>                     LDAP 匿名绑定 + RootDSE

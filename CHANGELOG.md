@@ -4,6 +4,9 @@ NetDeck 的变更记录。
 
 ## 未发布（Unreleased）
 
+### Added
+- 命令行：dns / ntp / smb / ldap / sql / http / tls 支持 `--json` 输出；缺少目标时给出明确提示并返回退出码 2。
+
 ## v0.1.0 —— 2026-12-08
 
 NetDeck 的首个正式版：Windows 网络与服务诊断工具。
