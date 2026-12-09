@@ -395,6 +395,22 @@
                                 <TextBlock Grid.Row="3" Text="许可证" Foreground="{DynamicResource TextSecondary}"/>
                                 <TextBlock Grid.Row="3" Grid.Column="1" x:Name="LicenseText"/>
                             </Grid>
+                            <StackPanel x:Name="UpdateActionPanel" Margin="0,10,0,0" Visibility="Collapsed">
+                                <ProgressBar x:Name="UpdateProgress" Height="6" Minimum="0" Maximum="100"
+                                             Visibility="Collapsed" Margin="0,0,0,8"
+                                             AutomationProperties.Name="更新下载进度"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button x:Name="DownloadUpdateButton" Content="下载并更新" Padding="12,4"
+                                            Click="DownloadUpdate_Click" AutomationProperties.Name="下载并更新"
+                                            ToolTip="下载新版本并校验；在程序退出时完成更新"/>
+                                    <Button x:Name="CancelDownloadButton" Content="取消下载" Padding="12,4" Margin="8,0,0,0"
+                                            Visibility="Collapsed" Click="CancelDownload_Click"
+                                            AutomationProperties.Name="取消下载"/>
+                                    <Button x:Name="RestartUpdateButton" Content="立即重启" Padding="12,4" Margin="8,0,0,0"
+                                            Visibility="Collapsed" Click="RestartUpdate_Click"
+                                            AutomationProperties.Name="立即重启并完成更新"/>
+                                </StackPanel>
+                            </StackPanel>
                             <CheckBox x:Name="AutoUpdateToggle" Margin="0,10,0,0" Content="启动后自动检查更新"
                                       ToolTip="默认关闭。开启后每次启动约 8 秒后查询一次，只提示，不下载"
                                       Checked="Setting_Changed" Unchecked="Setting_Changed"/>
@@ -403,7 +419,7 @@
                             <Separator Margin="0,16,0,14"/>
                             <TextBlock Text="隐私与数据" Style="{StaticResource SectionTitleStyle}"/>
                             <TextBlock Style="{StaticResource HintTextStyle}" Margin="0,6,0,0"
-                                       Text="NetDeck 不收集遥测、崩溃报告或使用统计，也不会向开发者或任何第三方发送使用数据。诊断请求仅发往您指定的目标。仅有两类可能的对外请求，且都由您主动触发：一是“检查更新”（点击时，或在您开启“启动后自动检查更新”后每次启动一次）向 GitHub 查询最新正式版，不发送任何个人数据，也不自动下载；二是“AI 分析”，仅在您启用该功能并确认后，才会将脱敏后的摘要发送至所配置的 API 地址（默认 DeepSeek），可在“AI 分析”设置中关闭。"/>
+                                       Text="NetDeck 不收集遥测、崩溃报告或使用统计，也不会向开发者或任何第三方发送使用数据。诊断请求仅发往您指定的目标。仅有两类可能的对外请求，且都由您主动触发：一是“检查更新”（点击时，或在您开启“启动后自动检查更新”后每次启动一次）向 GitHub 查询最新正式版，不发送任何个人数据；仅在您点击“下载并更新”后才会下载新版本，并校验 SHA-256；二是“AI 分析”，仅在您启用该功能并确认后，才会将脱敏后的摘要发送至所配置的 API 地址（默认 DeepSeek），可在“AI 分析”设置中关闭。"/>
                         </StackPanel>
                     </Border>
 

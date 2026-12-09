@@ -59,15 +59,27 @@ public partial class SettingsPage : UserControl
     {
         CheckUpdateButton.IsEnabled = false;
         UpdateLinkBlock.Visibility = Visibility.Collapsed;
+        UpdateActionPanel.Visibility = Visibility.Collapsed;
         UpdateStatusText.Text = "正在检查…";
         try
         {
             var result = await UpdateChecker.CheckAsync(NetDeckInfo.Version);
             if (result.IsNewer)
             {
-                UpdateStatusText.Text = $"发现新版本 v{result.LatestVersion}。";
+                _latestUpdate = result;
                 UpdateLink.NavigateUri = new Uri(result.ReleaseUrl);
                 UpdateLinkBlock.Visibility = Visibility.Visible;
+                if (result.Asset is not null && UpdateInstaller.CanSelfUpdate)
+                {
+                    UpdateStatusText.Text = $"发现新版本 v{result.LatestVersion}。";
+                    UpdateActionPanel.Visibility = Visibility.Visible;
+                    DownloadUpdateButton.Visibility = Visibility.Visible;
+                    RestartUpdateButton.Visibility = Visibility.Collapsed;
+                }
+                else
+                {
+                    UpdateStatusText.Text = $"发现新版本 v{result.LatestVersion}。当前无法自动更新，请从发布页手动下载。";
+                }
             }
             else
             {
@@ -81,6 +93,92 @@ public partial class SettingsPage : UserControl
         finally
         {
             CheckUpdateButton.IsEnabled = true;
+        }
+    }
+
+    private UpdateCheckResult? _latestUpdate;
+    private CancellationTokenSource? _downloadCts;
+
+    /// <summary>下载并校验新版本，登记后在程序退出时完成更新。</summary>
+    private async void DownloadUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        if (_latestUpdate?.Asset is not { } asset) return;
+        _downloadCts = new CancellationTokenSource();
+        DownloadUpdateButton.Visibility = Visibility.Collapsed;
+        CancelDownloadButton.Visibility = Visibility.Visible;
+        CheckUpdateButton.IsEnabled = false;
+        UpdateProgress.Value = 0;
+        UpdateProgress.Visibility = Visibility.Visible;
+        UpdateStatusText.Text = "正在下载…";
+        var progress = new Progress<double>(p =>
+        {
+            UpdateProgress.Value = p;
+            UpdateStatusText.Text = $"正在下载… {p:0}%";
+        });
+        try
+        {
+            var package = await UpdateDownloader.DownloadAsync(asset, progress, _downloadCts.Token);
+            UpdateInstaller.Apply(package);
+            UpdateStatusText.Text = "新版本已下载并通过校验。将在程序退出时完成更新，也可立即重启。";
+            RestartUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusText.Text = "已取消下载。";
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (UpdateVerificationException ex)
+        {
+            UpdateStatusText.Text = ex.Message + "可重试，或从发布页手动下载。";
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (TimeoutException)
+        {
+            UpdateStatusText.Text = "无法下载更新：连接长时间没有数据。请检查网络后重试。";
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            UpdateStatusText.Text = "无法更新：程序所在文件夹没有写入权限。请从发布页手动下载。";
+        }
+        catch (IOException)
+        {
+            UpdateStatusText.Text = "无法保存更新包。请检查临时文件夹的磁盘空间与权限后重试。";
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+        }
+        catch (Exception)
+        {
+            UpdateStatusText.Text = "无法下载更新。请确认本机可以访问 github.com 后重试，或从发布页手动下载。";
+            DownloadUpdateButton.Visibility = Visibility.Visible;
+        }
+        finally
+        {
+            CancelDownloadButton.Visibility = Visibility.Collapsed;
+            UpdateProgress.Visibility = Visibility.Collapsed;
+            CheckUpdateButton.IsEnabled = true;
+            _downloadCts?.Dispose();
+            _downloadCts = null;
+        }
+    }
+
+    private void CancelDownload_Click(object sender, RoutedEventArgs e) => _downloadCts?.Cancel();
+
+    private void RestartUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        var confirm = MessageBox.Show(
+            "将关闭 NetDeck 并启动新版本。正在进行的测试、抓包和监测会被中断。是否继续？",
+            "NetDeck", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (confirm != MessageBoxResult.Yes) return;
+        UpdateInstaller.RequestRestart();
+        if (System.Windows.Application.Current.MainWindow is MainWindow window)
+        {
+            window.RequestExit();
+            // 关闭被拦下时窗口仍在：撤销待重启，更新包保留，下次退出时照常落地
+            if (window.IsLoaded) UpdateInstaller.CancelRestart();
+        }
+        else
+        {
+            System.Windows.Application.Current.Shutdown();
         }
     }
 

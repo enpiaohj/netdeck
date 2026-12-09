@@ -282,6 +282,13 @@ public partial class MainWindow : Window
             label.Visibility = compact ? Visibility.Collapsed : Visibility.Visible;
     }
 
+    /// <summary>真正退出（不隐藏到通知区域），供更新后重启使用。</summary>
+    public void RequestExit()
+    {
+        _exitRequested = true;
+        Close();
+    }
+
     // ---------------- 通知区域 ----------------
 
     /// <summary>有运行中的监测且设置为“关闭后继续监测”时，关闭窗口只隐藏，不结束监测。</summary>

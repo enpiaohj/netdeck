@@ -1,4 +1,5 @@
 using System.Windows;
+using NetDeck.Application;
 using NetDeck.Capture;
 
 namespace NetDeck.Desktop;
@@ -18,6 +19,10 @@ public partial class App : System.Windows.Application
         }
 
         base.OnStartup(e);
+
+        // 善后上一次更新：清理遗留文件；若上次退出时更新未能落地，提示一次
+        UpdateInstaller.CleanupPreviousVersion();
+        var updateFailed = UpdateInstaller.ConsumeFailureMarker();
 
         // 遗留抓包会话检测（设计文档 4.5：启动时检测并提示清理）
         var services = Services.AppServices.Instance;
@@ -41,5 +46,17 @@ public partial class App : System.Windows.Application
         var window = new MainWindow();
         window.Show();
 
+        if (updateFailed)
+        {
+            MessageBox.Show("上次退出时未能完成更新，当前仍是原版本。可在“设置 → 关于与环境”中重新检查更新，或从发布页手动下载。",
+                "NetDeck", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    protected override void OnExit(ExitEventArgs e)
+    {
+        base.OnExit(e);
+        // 更新只在退出的最后一步落地：此时窗口与服务均已关闭
+        UpdateInstaller.CompletePendingUpdateOnExit();
     }
 }
